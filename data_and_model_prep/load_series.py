@@ -17,17 +17,8 @@ print("connected")
 con.execute("CREATE SCHEMA IF NOT EXISTS staging")
 # makes the staging folder if it doesn't exist yet, for cleaned copies of the raw files
 
-con.execute("""
-    CREATE OR REPLACE TABLE staging.bank_rate AS
-    -- Makes a table called bank_rate inside the staging schema, filled with the result of the SELECT below. OR REPLACE rebuilds it on every run.
-    SELECT
-        strptime("DATE", '%d %b %Y')::DATE AS obs_date,
-        -- Converts the text date into a real date and names the column obs_date.
-        CAST("IUDBEDR" AS DECIMAL(9, 4)) AS bank_rate
-        -- Converts the rate into an exact decimal (up to 4 decimal places) and names the column bank_rate.
-    FROM read_csv('data/raw/boe/series/IUDBEDR.csv', header = true, all_varchar = true)
-    -- header = true: the first line holds column names. all_varchar = true: read everything as text, so DuckDB guesses nothing and we convert it ourselves.
-""")
+con.execute("DROP TABLE IF EXISTS staging.bank_rate")
+# deletes the old second copy of Bank Rate if it exists, does nothing if it doesn't
 # builds staging.bank_rate, an old second copy of daily Bank Rate that D1 T4 removes
 
 con.execute("""
@@ -119,6 +110,7 @@ con.execute("""
 # builds the table that holds savings rates and inflation in the same row
 print(con.sql("SELECT count(*) AS n_months, count(cpi_annual_rate) AS months_with_cpi FROM mart.monthly_rates_cpi"))
 # all months, and how many of them have an inflation value
-
+print(con.sql("SELECT table_schema, table_name FROM information_schema.tables WHERE table_catalog = current_database() ORDER BY table_schema, table_name"))
+# lists every table in this warehouse, folder then name
 con.close()
 # closes the warehouse, always the last line

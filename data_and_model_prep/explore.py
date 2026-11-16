@@ -156,7 +156,13 @@ print(con.sql("""
     ORDER BY year
     -- oldest year first
 """))
-# finding 2, year by year
-
+print(con.sql("""
+SELECT d, v, LAG(v) OVER (ORDER BY d) AS prev, v - LAG(v) OVER (ORDER BY d) AS change
+FROM (VALUES ('2024-01-03'::DATE, 4.75), ('2024-01-01'::DATE, 5.0), ('2024-01-02'::DATE, 5.0)) AS t(d, v)
+ORDER BY d
+"""))
+# each date and value, the value from the day before as prev, and today minus the day before as change
+# VALUES builds a three row table called t, with columns d and v, typed in the wrong order on purpose
+# prints the result oldest date first
 con.close()
 # closes the database file, last line
