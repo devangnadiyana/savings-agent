@@ -164,5 +164,69 @@ ORDER BY d
 # each date and value, the value from the day before as prev, and today minus the day before as change
 # VALUES builds a three row table called t, with columns d and v, typed in the wrong order on purpose
 # prints the result oldest date first
+
+print(con.sql("""
+SELECT obs_date, prev AS old_rate, value AS new_rate, change
+FROM (
+    SELECT obs_date, value, LAG(value) OVER (ORDER BY obs_date) AS prev, value - LAG(value) OVER (ORDER BY obs_date) AS change
+    FROM staging.boe_series
+    WHERE series_code = 'IUDBEDR'
+)
+WHERE change <> 0 AND obs_date >= '2016-01-01'
+ORDER BY obs_date
+""").df().to_string())
+
+# outer SELECT: the four columns you see, with the old and new rate either side of the change
+# inner FROM ( opens the inner query, which runs first
+# inner SELECT: every day's rate, the day before's, and the difference
+# inner FROM: the long table
+# inner WHERE: daily Bank Rate only, all of it back to 1975
+# ) closes the inner query
+# outer WHERE: keeps only days where the rate moved, from 2016 on
+# ORDER BY: oldest first
+
+print(con.sql("""
+              SELECT count(*) AS change_days,
+              count(*) FILTER (WHERE change > 0) AS rises,
+              count(*) FILTER (WHERE change < 0) AS cuts,
+              max(abs(change)) AS biggest_move
+              
+              FROM(
+                  SELECT obs_date, value - LAG(value) OVER (ORDER BY obs_date) AS change
+                  FROM staging.boe_series
+                  WHERE series_code = 'IUDBEDR'
+              )
+              WHERE change <> 0 AND obs_date >= '2016-01-01'
+              """))
+## line 1: how many change days
+# line 2: how many were rises
+# line 3: how many were cuts
+# line 4: the biggest move, ignoring the minus sign
+# FROM ( opens the inner query
+# inner SELECT: each day's change against the day before, using LAG
+# inner FROM: the long table
+# inner WHERE: daily Bank Rate only
+# ) closes the inner query
+# outer WHERE: change days from 2016 on, the same filter as T9
+
+print(con.sql("""
+    SELECT
+        count(*) AS months,
+        -- how many months the money was left for
+        round(10000 * exp(sum(ln(1 + ea_existing / 1200)))) AS in_existing_easy_access,
+        -- £10,000 with each month's interest added on. rate / 1200 is one month of interest as a fraction, ln turns multiplying into adding, sum adds the months, exp turns it back
+        round(10000 * exp(sum(ln(1 + ea_new / 1200)))) AS in_new_easy_access,
+        -- the same money always moved to the going rate on a new easy access account
+        round(10000 * exp(sum(ln(1 + bond_1y / 1200)))) AS in_one_year_bonds,
+        -- the same money earning the going 1 year bond rate each month, a stand in for a ladder of bonds
+        round(10000 * arg_max(cpi_index, month) / (SELECT cpi_index FROM mart.savings_monthly WHERE month = '2015-12-01')) AS needed_to_match_prices
+        -- what £10,000 has to have become to buy the same as it did. arg_max takes the price index of the latest month, the brackets fetch it for the month before the start
+    FROM mart.savings_monthly
+    -- the monthly table built by build_marts.py, so run that first
+    WHERE month BETWEEN '2016-01-01' AND '2026-08-01'
+    -- the 128 complete months
+"""))
+# finding 2b: what £10,000 left alone since January 2016 has become, against what prices have done
+
 con.close()
 # closes the database file, last line

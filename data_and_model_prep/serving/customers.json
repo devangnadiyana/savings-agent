@@ -1,0 +1,288 @@
+{
+  "wave": {
+    "wave": "March 2026",
+    "survey_month": "2026-03-01",
+    "households": 5963
+  },
+  "by_savings_band": [
+    {
+      "cash_savings": "1 none",
+      "pct_of_households": 16.1,
+      "pct_of_all_cash": 0.0
+    },
+    {
+      "cash_savings": "2 under \u00a31,000",
+      "pct_of_households": 8.3,
+      "pct_of_all_cash": 0.1
+    },
+    {
+      "cash_savings": "3 \u00a31,000 to \u00a34,999",
+      "pct_of_households": 12.6,
+      "pct_of_all_cash": 0.9
+    },
+    {
+      "cash_savings": "4 \u00a35,000 to \u00a39,999",
+      "pct_of_households": 8.4,
+      "pct_of_all_cash": 1.7
+    },
+    {
+      "cash_savings": "5 \u00a310,000 to \u00a324,999",
+      "pct_of_households": 13.2,
+      "pct_of_all_cash": 6.1
+    },
+    {
+      "cash_savings": "6 \u00a325,000 to \u00a349,999",
+      "pct_of_households": 9.2,
+      "pct_of_all_cash": 9.8
+    },
+    {
+      "cash_savings": "7 \u00a350,000 to \u00a399,999",
+      "pct_of_households": 9.4,
+      "pct_of_all_cash": 19.9
+    },
+    {
+      "cash_savings": "8 \u00a3100,000 or more",
+      "pct_of_households": 14.7,
+      "pct_of_all_cash": 61.6
+    },
+    {
+      "cash_savings": "9 not stated",
+      "pct_of_households": 8.2,
+      "pct_of_all_cash": null
+    }
+  ],
+  "by_age": [
+    {
+      "age": "18 to 24",
+      "pct_of_households": 10.4,
+      "pct_10k_or_more": 26.1,
+      "pct_of_all_cash": 3.7
+    },
+    {
+      "age": "25 to 34",
+      "pct_of_households": 16.8,
+      "pct_10k_or_more": 43.7,
+      "pct_of_all_cash": 14.5
+    },
+    {
+      "age": "35 to 44",
+      "pct_of_households": 16.7,
+      "pct_10k_or_more": 37.2,
+      "pct_of_all_cash": 10.3
+    },
+    {
+      "age": "45 to 54",
+      "pct_of_households": 15.8,
+      "pct_10k_or_more": 45.4,
+      "pct_of_all_cash": 12.0
+    },
+    {
+      "age": "55 to 64",
+      "pct_of_households": 16.2,
+      "pct_10k_or_more": 60.5,
+      "pct_of_all_cash": 19.7
+    },
+    {
+      "age": "65 and over",
+      "pct_of_households": 24.1,
+      "pct_10k_or_more": 73.5,
+      "pct_of_all_cash": 39.9
+    }
+  ],
+  "by_tenure": [
+    {
+      "tenure": "1 mortgage",
+      "pct_of_households": 29.5,
+      "pct_10k_or_more": 53.0,
+      "pct_of_all_cash": 24.4
+    },
+    {
+      "tenure": "2 owned outright",
+      "pct_of_households": 35.3,
+      "pct_10k_or_more": 77.6,
+      "pct_of_all_cash": 63.6
+    },
+    {
+      "tenure": "3 rents, local authority",
+      "pct_of_households": 16.4,
+      "pct_10k_or_more": 18.3,
+      "pct_of_all_cash": 4.4
+    },
+    {
+      "tenure": "4 rents, private",
+      "pct_of_households": 18.8,
+      "pct_10k_or_more": 26.6,
+      "pct_of_all_cash": 7.6
+    }
+  ],
+  "trend": [
+    {
+      "wave": "2014",
+      "pct_10k_or_more": 40.2,
+      "pct_100k_or_more": 9.6
+    },
+    {
+      "wave": "2015",
+      "pct_10k_or_more": 40.1,
+      "pct_100k_or_more": 10.1
+    },
+    {
+      "wave": "2016",
+      "pct_10k_or_more": 40.8,
+      "pct_100k_or_more": 10.8
+    },
+    {
+      "wave": "2017",
+      "pct_10k_or_more": 39.2,
+      "pct_100k_or_more": 11.4
+    },
+    {
+      "wave": "2018",
+      "pct_10k_or_more": 40.8,
+      "pct_100k_or_more": 11.6
+    },
+    {
+      "wave": "2019",
+      "pct_10k_or_more": 43.2,
+      "pct_100k_or_more": 12.4
+    },
+    {
+      "wave": "2020",
+      "pct_10k_or_more": 44.8,
+      "pct_100k_or_more": 12.6
+    },
+    {
+      "wave": "2021",
+      "pct_10k_or_more": 43.8,
+      "pct_100k_or_more": 11.5
+    },
+    {
+      "wave": "2022",
+      "pct_10k_or_more": 41.9,
+      "pct_100k_or_more": 11.3
+    },
+    {
+      "wave": "2023",
+      "pct_10k_or_more": 43.7,
+      "pct_100k_or_more": 12.4
+    },
+    {
+      "wave": "2024",
+      "pct_10k_or_more": 47.4,
+      "pct_100k_or_more": 14.5
+    },
+    {
+      "wave": "March 2025",
+      "pct_10k_or_more": 49.9,
+      "pct_100k_or_more": 15.8
+    },
+    {
+      "wave": "September 2025",
+      "pct_10k_or_more": 50.5,
+      "pct_100k_or_more": 15.5
+    },
+    {
+      "wave": "March 2026",
+      "pct_10k_or_more": 50.6,
+      "pct_100k_or_more": 16.0
+    }
+  ],
+  "cash_isa_market": [
+    {
+      "tax_year": "2008 to 2009",
+      "accounts_subscribed_thousands": 12234.0,
+      "amount_subscribed_m": 30383.0,
+      "market_value_m": null
+    },
+    {
+      "tax_year": "2009 to 2010",
+      "accounts_subscribed_thousands": 11426.0,
+      "amount_subscribed_m": 31437.0,
+      "market_value_m": null
+    },
+    {
+      "tax_year": "2010 to 2011",
+      "accounts_subscribed_thousands": 11859.0,
+      "amount_subscribed_m": 38197.0,
+      "market_value_m": null
+    },
+    {
+      "tax_year": "2011 to 2012",
+      "accounts_subscribed_thousands": 11187.0,
+      "amount_subscribed_m": 37222.0,
+      "market_value_m": 198968.0
+    },
+    {
+      "tax_year": "2012 to 2013",
+      "accounts_subscribed_thousands": 11682.0,
+      "amount_subscribed_m": 40901.0,
+      "market_value_m": 220636.0
+    },
+    {
+      "tax_year": "2013 to 2014",
+      "accounts_subscribed_thousands": 10481.0,
+      "amount_subscribed_m": 38821.0,
+      "market_value_m": 228525.0
+    },
+    {
+      "tax_year": "2014 to 2015",
+      "accounts_subscribed_thousands": 10288.0,
+      "amount_subscribed_m": 60951.0,
+      "market_value_m": 237484.0
+    },
+    {
+      "tax_year": "2015 to 2016",
+      "accounts_subscribed_thousands": 10118.0,
+      "amount_subscribed_m": 58694.0,
+      "market_value_m": 268974.0
+    },
+    {
+      "tax_year": "2016 to 2017",
+      "accounts_subscribed_thousands": 8480.0,
+      "amount_subscribed_m": 39191.0,
+      "market_value_m": 270233.0
+    },
+    {
+      "tax_year": "2017 to 2018",
+      "accounts_subscribed_thousands": 7018.0,
+      "amount_subscribed_m": 36689.0,
+      "market_value_m": 256911.0
+    },
+    {
+      "tax_year": "2018 to 2019",
+      "accounts_subscribed_thousands": 8476.0,
+      "amount_subscribed_m": 43966.0,
+      "market_value_m": 269649.0
+    },
+    {
+      "tax_year": "2019 to 2020",
+      "accounts_subscribed_thousands": 9703.0,
+      "amount_subscribed_m": 48745.0,
+      "market_value_m": 313496.0
+    },
+    {
+      "tax_year": "2020 to 2021",
+      "accounts_subscribed_thousands": 8059.0,
+      "amount_subscribed_m": 36815.0,
+      "market_value_m": 287552.0
+    },
+    {
+      "tax_year": "2021 to 2022",
+      "accounts_subscribed_thousands": 7139.0,
+      "amount_subscribed_m": 30908.0,
+      "market_value_m": 284668.0
+    },
+    {
+      "tax_year": "2022 to 2023",
+      "accounts_subscribed_thousands": 7861.0,
+      "amount_subscribed_m": 41627.0,
+      "market_value_m": 294329.0
+    },
+    {
+      "tax_year": "2023 to 2024",
+      "accounts_subscribed_thousands": 9939.0,
+      "amount_subscribed_m": 69498.0,
+      "market_value_m": 359821.0
+    }
+  ]
+}

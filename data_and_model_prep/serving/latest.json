@@ -1,0 +1,21 @@
+{
+  "built_on": "2026-11-24",
+  "savings": {
+    "month": "2026-08-01",
+    "bank_rate": 3.75,
+    "ea_existing": 1.65,
+    "ea_new": 2.03,
+    "bond_1y": 4.08,
+    "inflation": 3.1,
+    "gap_to_new_easy_access": 0.38,
+    "gap_to_bond": 2.43,
+    "real_return": -1.45
+  },
+  "quoted": {
+    "month": "2026-09-01",
+    "bond_1y": 4.35,
+    "ea_new": 2.06,
+    "market_bond_3m": 4.6067,
+    "market_bond_6m": 4.7784
+  }
+}
