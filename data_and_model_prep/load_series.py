@@ -19,7 +19,6 @@ con.execute("CREATE SCHEMA IF NOT EXISTS staging")
 
 con.execute("DROP TABLE IF EXISTS staging.bank_rate")
 # deletes the old second copy of Bank Rate if it exists, does nothing if it doesn't
-# builds staging.bank_rate, an old second copy of daily Bank Rate that D1 T4 removes
 
 con.execute("""
     CREATE OR REPLACE TABLE staging.boe_series AS
@@ -28,9 +27,9 @@ con.execute("""
         parse_filename(filename, true) AS series_code,
         -- Takes each row's file path, e.g. data/raw/boe/series/IUDBEDR.csv, and keeps just the name without .csv: IUDBEDR.
         strptime(obs_date, '%d %b %Y')::DATE AS obs_date,
-        -- The same date conversion as Task 6.
+        -- Turns text like 16 Oct 2026 into a real date. %d is the day, %b the short month name, %Y the year.
         CAST(value AS DECIMAL(9, 4)) AS value
-        -- The same number conversion as Task 6.
+        -- Turns the text value into an exact number with up to 4 decimal places.
     FROM read_csv('data/raw/boe/series/*.csv', header = true, names = ['obs_date', 'value'], all_varchar = true, filename = true)
     -- *.csv means "every CSV file in this folder", so all 15 are read at once.
     -- names = [...]: each file calls its second column something different (IUDBEDR, IUMWTFA...), so every file gets the same two names. That's what lets them stack.
@@ -110,6 +109,23 @@ con.execute("""
 # builds the table that holds savings rates and inflation in the same row
 print(con.sql("SELECT count(*) AS n_months, count(cpi_annual_rate) AS months_with_cpi FROM mart.monthly_rates_cpi"))
 # all months, and how many of them have an inflation value
+
+con.execute("""
+    CREATE OR REPLACE TABLE staging.cpi_index AS
+    -- makes the table staging.cpi_index, replacing it if it already exists
+    SELECT
+        strptime(period, '%Y %b')::DATE AS month,
+        -- turns text like '1989 JAN' into a real date, 1989-01-01
+        CAST(value AS DECIMAL(9, 4)) AS cpi_index
+        -- the price level that month, where the average of 2015 is 100
+    FROM read_csv('data/raw/ons/cpi_index_D7BT.csv', header = false, names = ['period', 'value'], all_varchar = true)
+    -- the second ONS file, same layout as the inflation file: notes, then yearly, quarterly and monthly rows
+    WHERE length(period) = 8
+    -- keeps only the monthly lines, the same test as staging.cpi
+""")
+# builds the price index table. Inflation is how fast this index rises, so the index shows what money buys over many years
+print(con.sql("SELECT count(*) AS n_months, min(month) AS first_month, max(month) AS last_month FROM staging.cpi_index"))
+# counts the months and shows the first and last, to check the load worked
 print(con.sql("SELECT table_schema, table_name FROM information_schema.tables WHERE table_catalog = current_database() ORDER BY table_schema, table_name"))
 # lists every table in this warehouse, folder then name
 con.close()

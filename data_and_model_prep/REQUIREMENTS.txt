@@ -2,3 +2,7 @@ requests
 duckdb
 pandas
 matplotlib
+scikit-learn
+openpyxl
+odfpy
+pytest
