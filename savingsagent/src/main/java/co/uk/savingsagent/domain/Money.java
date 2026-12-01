@@ -34,11 +34,16 @@ public record Money(long pence) implements Comparable<Money> {
     }
 
     /**
-     * Multiplies by a factor such as 0.045 (meaning 4.5%) and rounds to the
-     * nearest penny, HALF_EVEN. YOUR PIECE — spec below.
+     * Multiplies by a factor such as 0.045 for 4.5% and rounds to the nearest
+     * penny. An exact half penny goes to the even penny, so 12.5p becomes 12p
+     * and 17.5p becomes 18p. Fails if the factor is negative.
      */
     public Money times(BigDecimal factor) {
-        throw new UnsupportedOperationException("not written yet");
+        if (factor.signum() < 0) {
+            throw new IllegalArgumentException("Factor cannot be negative: " + factor);
+        }
+        BigDecimal exactPence = BigDecimal.valueOf(pence).multiply(factor);
+        return new Money(exactPence.setScale(0, RoundingMode.HALF_EVEN).longValueExact());
     }
 
     public boolean isGreaterThan(Money other) {
