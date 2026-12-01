@@ -54,8 +54,6 @@ class MoneyTest {
         assertThat(Money.ofPence(5).toString()).isEqualTo("£0.05");
     }
 
-    // ---- your piece ----
-
     @Test
     void multipliesByARate() {
         assertThat(Money.of("10000").times(new BigDecimal("0.045"))).isEqualTo(Money.of("450.00"));
