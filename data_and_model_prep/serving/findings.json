@@ -1,0 +1,395 @@
+{
+  "finding_1_cost_of_not_switching_by_year": [
+    {
+      "year": 2016,
+      "pounds_lost_per_10k": 23.0
+    },
+    {
+      "year": 2017,
+      "pounds_lost_per_10k": 34.0
+    },
+    {
+      "year": 2018,
+      "pounds_lost_per_10k": 37.0
+    },
+    {
+      "year": 2019,
+      "pounds_lost_per_10k": 54.0
+    },
+    {
+      "year": 2020,
+      "pounds_lost_per_10k": 33.0
+    },
+    {
+      "year": 2021,
+      "pounds_lost_per_10k": 16.0
+    },
+    {
+      "year": 2022,
+      "pounds_lost_per_10k": 128.0
+    },
+    {
+      "year": 2023,
+      "pounds_lost_per_10k": 304.0
+    },
+    {
+      "year": 2024,
+      "pounds_lost_per_10k": 224.0
+    },
+    {
+      "year": 2025,
+      "pounds_lost_per_10k": 200.0
+    },
+    {
+      "year": 2026,
+      "pounds_lost_per_10k": 217.0
+    }
+  ],
+  "finding_2_losing_to_inflation": {
+    "months_checked": 128,
+    "months_losing": 117,
+    "average_real_return": -2.44
+  },
+  "finding_2b_what_10k_became": {
+    "months": 128,
+    "in_existing_easy_access": 10981.0,
+    "in_new_easy_access": 11109.0,
+    "in_one_year_bonds": 12377.0,
+    "needed_to_match_prices": 14317.0
+  },
+  "finding_3_and_4_pass_through": [
+    {
+      "phase": "1 rises, to the first full month at 5.25",
+      "product": "ea_existing",
+      "bank_rate_move": 5.15,
+      "product_move": 1.87,
+      "pass_through_pct": 36.3,
+      "pounds_not_passed_per_10k": 328.0
+    },
+    {
+      "phase": "1 rises, to the first full month at 5.25",
+      "product": "ea_new",
+      "bank_rate_move": 5.15,
+      "product_move": 2.63,
+      "pass_through_pct": 51.1,
+      "pounds_not_passed_per_10k": 252.0
+    },
+    {
+      "phase": "1 rises, to the first full month at 5.25",
+      "product": "isa_variable",
+      "bank_rate_move": 5.15,
+      "product_move": 2.94,
+      "pass_through_pct": 57.1,
+      "pounds_not_passed_per_10k": 221.0
+    },
+    {
+      "phase": "1 rises, to the first full month at 5.25",
+      "product": "td_existing",
+      "bank_rate_move": 5.15,
+      "product_move": 3.03,
+      "pass_through_pct": 58.8,
+      "pounds_not_passed_per_10k": 212.0
+    },
+    {
+      "phase": "1 rises, to the first full month at 5.25",
+      "product": "td_new",
+      "bank_rate_move": 5.15,
+      "product_move": 4.84,
+      "pass_through_pct": 94.0,
+      "pounds_not_passed_per_10k": 31.0
+    },
+    {
+      "phase": "1 rises, to the first full month at 5.25",
+      "product": "bond_1y",
+      "bank_rate_move": 5.15,
+      "product_move": 5.13,
+      "pass_through_pct": 99.6,
+      "pounds_not_passed_per_10k": 2.0
+    },
+    {
+      "phase": "2 rises, to the last full month at 5.25",
+      "product": "ea_existing",
+      "bank_rate_move": 5.15,
+      "product_move": 2.05,
+      "pass_through_pct": 39.8,
+      "pounds_not_passed_per_10k": 310.0
+    },
+    {
+      "phase": "2 rises, to the last full month at 5.25",
+      "product": "isa_variable",
+      "bank_rate_move": 5.15,
+      "product_move": 2.59,
+      "pass_through_pct": 50.3,
+      "pounds_not_passed_per_10k": 256.0
+    },
+    {
+      "phase": "2 rises, to the last full month at 5.25",
+      "product": "ea_new",
+      "bank_rate_move": 5.15,
+      "product_move": 2.68,
+      "pass_through_pct": 52.0,
+      "pounds_not_passed_per_10k": 247.0
+    },
+    {
+      "phase": "2 rises, to the last full month at 5.25",
+      "product": "td_existing",
+      "bank_rate_move": 5.15,
+      "product_move": 3.63,
+      "pass_through_pct": 70.5,
+      "pounds_not_passed_per_10k": 152.0
+    },
+    {
+      "phase": "2 rises, to the last full month at 5.25",
+      "product": "td_new",
+      "bank_rate_move": 5.15,
+      "product_move": 4.05,
+      "pass_through_pct": 78.6,
+      "pounds_not_passed_per_10k": 110.0
+    },
+    {
+      "phase": "2 rises, to the last full month at 5.25",
+      "product": "bond_1y",
+      "bank_rate_move": 5.15,
+      "product_move": 4.19,
+      "pass_through_pct": 81.4,
+      "pounds_not_passed_per_10k": 96.0
+    },
+    {
+      "phase": "3 cuts, to the latest month",
+      "product": "td_new",
+      "bank_rate_move": -1.5,
+      "product_move": -0.18,
+      "pass_through_pct": 12.0,
+      "pounds_not_passed_per_10k": -132.0
+    },
+    {
+      "phase": "3 cuts, to the latest month",
+      "product": "bond_1y",
+      "bank_rate_move": -1.5,
+      "product_move": -0.39,
+      "pass_through_pct": 26.0,
+      "pounds_not_passed_per_10k": -111.0
+    },
+    {
+      "phase": "3 cuts, to the latest month",
+      "product": "ea_existing",
+      "bank_rate_move": -1.5,
+      "product_move": -0.49,
+      "pass_through_pct": 32.7,
+      "pounds_not_passed_per_10k": -101.0
+    },
+    {
+      "phase": "3 cuts, to the latest month",
+      "product": "td_existing",
+      "bank_rate_move": -1.5,
+      "product_move": -0.56,
+      "pass_through_pct": 37.3,
+      "pounds_not_passed_per_10k": -94.0
+    },
+    {
+      "phase": "3 cuts, to the latest month",
+      "product": "ea_new",
+      "bank_rate_move": -1.5,
+      "product_move": -0.76,
+      "pass_through_pct": 50.7,
+      "pounds_not_passed_per_10k": -74.0
+    },
+    {
+      "phase": "3 cuts, to the latest month",
+      "product": "isa_variable",
+      "bank_rate_move": -1.5,
+      "product_move": -0.86,
+      "pass_through_pct": 57.3,
+      "pounds_not_passed_per_10k": -64.0
+    }
+  ],
+  "finding_5_how_late": {
+    "first_month_up_a_tenth": "2022-06-01",
+    "months_after_first_rise": 6,
+    "bank_rate_had_risen_by": 1.15
+  },
+  "finding_7_fix_or_wait": {
+    "months_tested": 186,
+    "months_waiting_won": 18,
+    "average_wait_minus_fix": -22.1,
+    "months_market_said_wait": 14,
+    "of_which_waiting_won": 11
+  },
+  "bank_rate_changes_since_2016": [
+    {
+      "obs_date": "2016-08-04",
+      "old_rate": 0.5,
+      "new_rate": 0.25,
+      "change": -0.25,
+      "direction": "cut"
+    },
+    {
+      "obs_date": "2017-11-02",
+      "old_rate": 0.25,
+      "new_rate": 0.5,
+      "change": 0.25,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2018-08-02",
+      "old_rate": 0.5,
+      "new_rate": 0.75,
+      "change": 0.25,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2020-03-11",
+      "old_rate": 0.75,
+      "new_rate": 0.25,
+      "change": -0.5,
+      "direction": "cut"
+    },
+    {
+      "obs_date": "2020-03-19",
+      "old_rate": 0.25,
+      "new_rate": 0.1,
+      "change": -0.15,
+      "direction": "cut"
+    },
+    {
+      "obs_date": "2021-12-16",
+      "old_rate": 0.1,
+      "new_rate": 0.25,
+      "change": 0.15,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2022-02-03",
+      "old_rate": 0.25,
+      "new_rate": 0.5,
+      "change": 0.25,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2022-03-17",
+      "old_rate": 0.5,
+      "new_rate": 0.75,
+      "change": 0.25,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2022-05-05",
+      "old_rate": 0.75,
+      "new_rate": 1.0,
+      "change": 0.25,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2022-06-16",
+      "old_rate": 1.0,
+      "new_rate": 1.25,
+      "change": 0.25,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2022-08-04",
+      "old_rate": 1.25,
+      "new_rate": 1.75,
+      "change": 0.5,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2022-09-22",
+      "old_rate": 1.75,
+      "new_rate": 2.25,
+      "change": 0.5,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2022-11-03",
+      "old_rate": 2.25,
+      "new_rate": 3.0,
+      "change": 0.75,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2022-12-15",
+      "old_rate": 3.0,
+      "new_rate": 3.5,
+      "change": 0.5,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2023-02-02",
+      "old_rate": 3.5,
+      "new_rate": 4.0,
+      "change": 0.5,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2023-03-23",
+      "old_rate": 4.0,
+      "new_rate": 4.25,
+      "change": 0.25,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2023-05-11",
+      "old_rate": 4.25,
+      "new_rate": 4.5,
+      "change": 0.25,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2023-06-22",
+      "old_rate": 4.5,
+      "new_rate": 5.0,
+      "change": 0.5,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2023-08-03",
+      "old_rate": 5.0,
+      "new_rate": 5.25,
+      "change": 0.25,
+      "direction": "rise"
+    },
+    {
+      "obs_date": "2024-08-01",
+      "old_rate": 5.25,
+      "new_rate": 5.0,
+      "change": -0.25,
+      "direction": "cut"
+    },
+    {
+      "obs_date": "2024-11-07",
+      "old_rate": 5.0,
+      "new_rate": 4.75,
+      "change": -0.25,
+      "direction": "cut"
+    },
+    {
+      "obs_date": "2025-02-06",
+      "old_rate": 4.75,
+      "new_rate": 4.5,
+      "change": -0.25,
+      "direction": "cut"
+    },
+    {
+      "obs_date": "2025-05-08",
+      "old_rate": 4.5,
+      "new_rate": 4.25,
+      "change": -0.25,
+      "direction": "cut"
+    },
+    {
+      "obs_date": "2025-08-07",
+      "old_rate": 4.25,
+      "new_rate": 4.0,
+      "change": -0.25,
+      "direction": "cut"
+    },
+    {
+      "obs_date": "2025-12-18",
+      "old_rate": 4.0,
+      "new_rate": 3.75,
+      "change": -0.25,
+      "direction": "cut"
+    }
+  ]
+}
