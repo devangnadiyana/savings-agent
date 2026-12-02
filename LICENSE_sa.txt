@@ -36,7 +36,8 @@ Renaming the Work, rewording it, translating it into another programming languag
 The Work was conceived and built by the Owner. Its history is recorded in this repository from 24 October 2026. That public record is prior art against any later application by anyone else to register a right in the same work.
 
 8. NAME
-You may not present the Work, or anything derived from it, as your own or under the name Savings Agent.
+
+Savings Agent is a working name and it may change. The Owner claims no exclusive right in the name at this stage. Before the product goes live, the Owner will check whether any other person holds earlier rights in the name and will change it if that is needed. No connection with any other business or product of the same or a similar name is intended or claimed. This document protects the Work under whatever name it carries, now or later, this statement applies to the system described here under whatever name it carries. You may not present the Work, or anything derived from it, as your own under any name.
 
 9. CONTRIBUTIONS AND FEEDBACK
 Contributions are not accepted. If you send the Owner suggestions, issues or code, the Owner may use them freely and without payment, and you gain no right in the Work.
