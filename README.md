@@ -53,3 +53,7 @@ Then open http://127.0.0.1:8000/docs to try it.
 ## Where it's at
 
 Done so far is the data pipeline, the findings, the forecast, the fix or wait test and the API. Next up is the Java backend.
+
+## Copyright and ownership
+
+© 2026 Devang Nadiyana. All rights reserved worldwide. Savings Agent is proprietary and is not open source. Nothing here may be copied, used, adapted or built on without my written permission. See LICENSE.txt for the terms.
