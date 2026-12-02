@@ -1,0 +1,56 @@
+SAVINGS AGENT
+PROPRIETARY SOFTWARE AND ANALYSIS. ALL RIGHTS RESERVED WORLDWIDE.
+
+Copyright (c) 2026 Devang Nadiyana.
+
+Savings Agent is proprietary. It is published so that it can be read and assessed. It is not open source.
+
+1. OWNERSHIP
+Everything original in this repository (the "Work") is owned by Devang Nadiyana (the "Owner"). The Work includes the source code and SQL, the tests, the pipeline design, the forecasting and decision code, the analysis, the findings as written and presented, the charts, the documentation, and the structure, sequence and arrangement of the project as set out here. The Owner asserts his moral rights in the written and creative content.
+
+2. PUBLIC DATA
+The public data that the pipeline downloads belongs to its publishers, including the Bank of England, the Office for National Statistics and HM Revenue and Customs, and stays under their terms. This document covers what is built on that data.
+
+3. PROTECTION IN EVERY COUNTRY
+Copyright in the Work arose automatically when it was created. It needs no registration. The Work is protected in the United Kingdom under the Copyright, Designs and Patents Act 1988, and in every country that is party to the Berne Convention, the Universal Copyright Convention or the TRIPS Agreement. All rights are reserved in every country.
+
+4. NO LICENCE
+No licence is granted, whether expressly, by implication, by estoppel or in any other way. You may read the Work on GitHub. You may fork it on GitHub only to the extent that GitHub's Terms of Service require the Owner to allow. A fork gives you no right to use the Work anywhere else.
+
+5. WHAT YOU MAY NOT DO
+Without the prior written permission of the Owner you may not:
+(a) copy, download, reproduce or store any part of the Work, except as section 4 allows
+(b) use, run, deploy or host the Work, in whole or in part, for any purpose
+(c) modify, translate, adapt or port the Work, or create any work derived from it or based on it
+(d) distribute, publish, sell, sublicense or share any part of the Work in any form
+(e) republish the analysis, the findings as written or the charts, or present any of them as your own
+(f) use any part of the Work to build or improve a competing product, or to train, fine tune or test any machine learning model
+(g) apply to register, in any country, a patent, design, trade mark or other right that is derived from the Work
+(h) claim to be the author or originator of the Work
+(i) remove or alter any copyright or ownership notice.
+
+6. ADAPTATIONS
+Renaming the Work, rewording it, translating it into another programming language, restructuring it or mixing it with other material does not make it yours. An adaptation infringes in the same way as a copy.
+
+7. ORIGIN
+The Work was conceived and built by the Owner. Its history is recorded in this repository from 24 October 2026. That public record is prior art against any later application by anyone else to register a right in the same work.
+
+8. NAME
+You may not present the Work, or anything derived from it, as your own or under the name Savings Agent.
+
+9. CONTRIBUTIONS AND FEEDBACK
+Contributions are not accepted. If you send the Owner suggestions, issues or code, the Owner may use them freely and without payment, and you gain no right in the Work.
+
+10. THIRD PARTY COMPONENTS
+Third party components, such as the Maven wrapper, keep their own licences and are not covered by this document.
+
+11. NO WARRANTY
+The Work is made available as it is, for reading only, with no warranty of any kind. Nothing in it is financial advice. To the fullest extent the law allows, the Owner is not liable for any loss arising from the Work or from any use of it.
+
+12. ENFORCEMENT
+Any use outside section 4 is an infringement. Infringement will be pursued. Infringing copies on GitHub or elsewhere will be removed by formal takedown notice. The remedies available include an injunction, damages or an account of profits, delivery up of infringing copies and legal costs. Infringement in the course of a business can also be a criminal offence under the Copyright, Designs and Patents Act 1988.
+
+13. LAW AND COURTS
+This document is governed by the law of England and Wales, and the courts of England and Wales have jurisdiction. The Owner may also enforce his rights in the courts of any country where an infringement takes place or where an infringer lives or does business.
+
+To ask for permission, contact Devang Nadiyana through https://github.com/devangnadiyana
