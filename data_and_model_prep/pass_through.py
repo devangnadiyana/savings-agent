@@ -1,13 +1,7 @@
-"""Phase 2. How much of a Bank Rate move reaches savers, and how fast.
+"""Phase 2: how much of a Bank Rate move reaches savers, and how fast (findings 3-5).
 
-It prints findings 3, 4 and 5.
-
-    3 and 4  pass through by product, for the rises and for the cuts
-    5        how late the move arrives, as the month by month path and as
-             the weights of a six month lag model
-
-It reads mart.bank_rate_changes, mart.pass_through_summary, mart.pass_through
-and mart.model_features. It doesn't change anything in the warehouse.
+Read-only: uses mart.bank_rate_changes, mart.pass_through_summary, mart.pass_through and
+mart.model_features.
 """
 
 import os
@@ -99,10 +93,8 @@ features = con.sql("""
 """).df()
 con.close()
 
-# The lag model. Next month's change in the existing easy access rate is a
-# weighted sum of the last six monthly changes in Bank Rate. Each weight is the
-# share of a Bank Rate change that arrives that many months later, so the
-# running total is the pass through so far.
+# Lag model: next month's change in existing easy access ~ the last six Bank Rate changes.
+# Each weight is the share arriving that many months later; the running total is pass-through.
 lag_names = [f"br_change_{k}" for k in range(6)]
 line = LinearRegression().fit(features[lag_names], features["target_change"])
 weights = pd.DataFrame(
@@ -119,8 +111,7 @@ print(
 )
 print(weights.round(3).to_string(index=False))
 
-# The same model with separate weights for rises and for cuts, to test if cuts
-# get passed on more fully than rises. clip() zeroes out the other direction.
+# Separate rise and cut weights, to test if cuts pass through more fully; clip() splits them.
 split = pd.DataFrame(index=features.index)
 for name in lag_names:
     split[name + "_rise"] = features[name].clip(lower=0)

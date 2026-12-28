@@ -1,8 +1,4 @@
-"""Draws how households and cash are spread across the savings bands.
-
-This is the chart for finding 8. It reads the latest survey wave from
-mart.households and saves charts/savings_bands.png.
-"""
+"""Households and cash by savings band, latest survey wave (finding 8) -> charts/savings_bands.png."""
 
 import os
 from pathlib import Path
@@ -41,8 +37,7 @@ figure, (axis,) = new_chart(
     height=5.6,
 )
 
-# Two bars per band, one above the other, each with its value written at the
-# end.
+# Two bars per band, each labelled with its value.
 positions = list(range(len(bands)))
 axis.barh(
     [position - 0.17 for position in positions],
@@ -77,8 +72,7 @@ for position, households, cash in zip(
         fontsize=8.5,
         color=SECONDARY,
     )
-# The labels start with a digit so they sort in band order. The digit is dropped
-# when they're shown.
+# Drop the sort digit from the labels.
 axis.set_yticks(positions, labels=[label[2:] for label in bands["savings_label"]])
 axis.invert_yaxis()
 tidy(axis, "", grid_axis="x")

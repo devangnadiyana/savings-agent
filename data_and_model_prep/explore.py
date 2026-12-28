@@ -1,11 +1,7 @@
-"""Checks the loaded data and prints the first two findings.
+"""Data checks, then findings 1 and 2: the cost of staying in existing easy access instead of a
+new 1-year bond, and how often easy access paid less than inflation.
 
-Finding 1 is what a saver lost each year by staying in an existing easy access
-account when a new 1 year bond was on offer. Finding 2 is how often easy access
-paid less than inflation, and what £10,000 left alone since January 2016 has
-turned into.
-
-Run it after load_series.py and build_marts.py.
+Run after load_series.py and build_marts.py.
 """
 
 import os
@@ -16,8 +12,7 @@ import duckdb
 os.chdir(Path(__file__).parent)
 con = duckdb.connect("data/warehouse.duckdb", read_only=True)
 
-# Check 1. One row per series with its row count, first and last date and its
-# lowest and highest value. A wrong date or a wild value shows up here first.
+# Check 1: per-series row count, date range and min/max, to catch bad dates or values.
 print(con.sql("""
     SELECT
         series_code,
@@ -31,8 +26,7 @@ print(con.sql("""
     ORDER BY first_date
 """))
 
-# Check 2. The months where every series has a value. Everything after this uses
-# only those months, which is January 2016 to August 2026.
+# Check 2: months where every series has a value (Jan 2016 to Aug 2026), used from here on.
 print(con.sql("""
     SELECT
         count(*)   AS complete_months,
@@ -42,9 +36,8 @@ print(con.sql("""
     WHERE COLUMNS(*) IS NOT NULL
 """))
 
-# Finding 1. The gap between the new 1 year bond (IUMWTFA) and existing easy
-# access (CFMZ6IQ), averaged over each year. One percentage point on £10,000 is
-# £100 a year, so the gap times 100 is the pounds lost.
+# Finding 1: yearly average gap, new 1-year bond (IUMWTFA) minus existing easy access
+# (CFMZ6IQ). On £10,000, gap x 100 = pounds lost a year.
 print(con.sql("""
     SELECT
         year(month) AS year,
@@ -55,7 +48,7 @@ print(con.sql("""
     ORDER BY year
 """))
 
-# Finding 2. How many months existing easy access paid less than inflation.
+# Finding 2: months where existing easy access paid less than inflation.
 print(con.sql("""
     SELECT
         count(*) AS months_checked,
@@ -65,7 +58,7 @@ print(con.sql("""
     WHERE month BETWEEN '2016-01-01' AND '2026-08-01'
 """))
 
-# The same thing year by year, in pounds on £10,000. Negative is a loss.
+# By year, in pounds on £10,000 (negative = loss).
 print(con.sql("""
     SELECT
         year(month) AS year,
@@ -78,8 +71,7 @@ print(con.sql("""
     ORDER BY year
 """))
 
-# Every day Bank Rate changed since 2016. LAG fetches the rate from the day
-# before, so the change is that day's rate minus the one before it.
+# Bank Rate change days since 2016; LAG gives the previous day's rate.
 print(con.sql("""
     SELECT obs_date, prev AS old_rate, value AS new_rate, change
     FROM (
@@ -95,7 +87,7 @@ print(con.sql("""
     ORDER BY obs_date
 """).df().to_string())
 
-# The same change days counted up as rises, cuts and the biggest single move.
+# The change days as rises, cuts and the biggest single move.
 print(con.sql("""
     SELECT
         count(*) AS change_days,
@@ -110,10 +102,8 @@ print(con.sql("""
     WHERE change <> 0 AND obs_date >= '2016-01-01'
 """))
 
-# Finding 2b. What £10,000 left alone since January 2016 has turned into in each
-# kind of account, next to what it needs to be to buy the same as it did then.
-# Each month adds rate / 1200 of interest. Adding up the logs and taking exp is
-# the same as multiplying every month's growth together.
+# Finding 2b: £10,000 left since Jan 2016 in each account vs the inflation-matched amount.
+# Monthly growth is 1 + rate / 1200; exp(sum(ln(...))) compounds it.
 print(con.sql("""
     SELECT
         count(*) AS months,

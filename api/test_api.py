@@ -1,9 +1,4 @@
-"""Tests for the API.
-
-The expected values are worked out from the serving files and never typed in,
-so the tests still hold after the data is refreshed.
-
-Run them from this folder.
+"""API tests. Expected values are derived from the serving files, so they hold after a data refresh.
 
     python -m pytest -q
 """
@@ -68,8 +63,7 @@ def test_fix_or_wait_gives_a_verdict_and_the_breakeven_matches_the_formula():
         abs=0.0001,
     )
     assert 0 <= body["chance_waiting_wins"] <= 1
-    # The verdict has to follow the rule. It's wait only if the implied rate is
-    # above the breakeven rate.
+    # Wait only if the implied rate is above breakeven.
     assert (body["verdict"] == "wait") == (
         body["market_implied_bond_rate"] > body["breakeven_bond_rate"]
     )
@@ -100,8 +94,7 @@ def test_fscs_check_refuses_an_empty_list():
 
 
 def test_accounts_are_ranked_by_first_year_interest():
-    # Bonus pays 4.0% for six months and then 2.0%, which is 300 on £10,000
-    # against 320 from Plain. So the higher headline rate ranks second.
+    # Bonus earns £300 on £10,000 (4.0% for six months, then 2.0%) against Plain's £320.
     accounts = [
         {
             "name": "Bonus",
@@ -134,8 +127,7 @@ def test_a_scenario_needs_exactly_eleven_changes():
 
 
 def test_a_rise_in_bank_rate_lifts_the_projected_rate():
-    # A one point rise in the first month has fed through every weight within
-    # the year, so the two paths end up the sum of the weights apart.
+    # After a year the 1-point rise has fully fed through, so the gap is sum(weights).
     hold = client.post(
         "/forecast/scenario", json={"bank_rate_changes": [0.0] * 11}
     ).json()["rate_in_12_months"]

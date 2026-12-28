@@ -1,35 +1,25 @@
-"""The savings sums shared by the analysis scripts and the API.
+"""Savings calculations shared by the analysis scripts and the API.
 
-These are pure functions. Numbers go in and numbers come out, and nothing
-touches a file, a database or the network. Keeping the sums in one place means
-the backtest and the API can't give different answers.
-
-Rates are yearly percentages, so 4.5 means 4.5%. Money is in pounds. Interest
-is simple interest over the first 12 months, before tax.
+Pure functions. Rates are annual percentages (4.5 means 4.5%), amounts are in pounds, and
+interest is simple interest over the first 12 months, before tax.
 """
 
 import random
 from dataclasses import dataclass
 
-# The FSCS deposit protection limit in pounds. It applies per person per banking
-# licence. TODO check this number against the FSCS website.
+# FSCS deposit protection limit in pounds, per person per banking licence (since 1 Dec 2025).
 FSCS_LIMIT = 120000
 
 
 def interest(balance, rate, months=12):
-    """Simple interest in pounds on balance at rate percent a year.
-
-    months is how long the money is held, out of a 12 month year.
-    """
+    """Simple interest in pounds on balance at rate % a year, for months out of 12."""
     return balance * rate / 100 * months / 12
 
 
 def cost_of_doing_nothing(balance, current_rate, better_rate):
-    """Works out what a saver gives up by staying on current_rate.
+    """Gap to better_rate in points, and its cost in pounds per year and per month.
 
-    It returns the gap in percentage points and what that gap is worth in pounds
-    per year and per month. All three are negative when the current rate is the
-    better one. A negative balance raises a ValueError.
+    Negative when current_rate is better. A negative balance raises ValueError.
     """
     if balance < 0:
         raise ValueError("balance cannot be negative")
@@ -44,19 +34,14 @@ def cost_of_doing_nothing(balance, current_rate, better_rate):
 
 @dataclass(frozen=True)
 class Account:
-    """The terms of one savings account.
+    """Terms of one savings account.
 
-    name           the name of the account
-    provider       the brand that offers it
-    licence_group  the banking licence the provider sits under. Brands that
-                   share a licence share one deposit protection limit.
-    rate           yearly rate in percent once any bonus has ended
-    bonus_rate     extra percentage points paid for the first bonus_months
-    bonus_months   how long the bonus lasts
-    notice_days    days of notice needed to take money out, 0 for instant
-    term_months    length of the fixed term, 0 if the account isn't fixed
-    min_balance    the smallest balance the account takes, in pounds
-    max_balance    the biggest balance it takes, or None for no limit
+    licence_group  banking licence; brands sharing one share an FSCS limit
+    rate           annual % once any bonus has ended
+    bonus_rate     extra points paid for the first bonus_months
+    notice_days    0 for instant access
+    term_months    0 if not fixed
+    max_balance    None for no limit
     """
 
     name: str
@@ -72,11 +57,7 @@ class Account:
 
 
 def first_year_interest(balance, account):
-    """The interest in pounds an account pays in its first 12 months.
-
-    The bonus rate only applies for bonus_months, so an account with a short
-    bonus earns less than its headline rate makes it look.
-    """
+    """Interest in pounds over the first 12 months; the bonus only counts for bonus_months."""
     bonus_months = min(max(account.bonus_months, 0), 12)
     with_bonus = interest(balance, account.rate + account.bonus_rate, bonus_months)
     without_bonus = interest(balance, account.rate, 12 - bonus_months)
@@ -84,12 +65,10 @@ def first_year_interest(balance, account):
 
 
 def rank_accounts(balance, accounts, max_notice_days=None, allow_fixed=True):
-    """The accounts a saver can use, with the highest first year interest first.
+    """Usable accounts, highest first-year interest first.
 
-    An account is left out when the balance is outside its limits, when its
-    notice period is longer than max_notice_days or when it's fixed term and
-    allow_fixed is False. Each result has the account, its first year interest
-    in pounds and the effective rate that interest works out to.
+    Skips accounts outside their balance limits, over max_notice_days, or fixed-term when
+    allow_fixed is False. Each result has account, first_year_interest and effective_rate.
     """
     usable = []
     for account in accounts:
@@ -114,11 +93,9 @@ def rank_accounts(balance, accounts, max_notice_days=None, allow_fixed=True):
 
 
 def fscs_check(holdings, limit=FSCS_LIMIT):
-    """How much of each licence group's total is above the protection limit.
+    """Amount above the FSCS limit per licence group.
 
-    holdings is a list of (licence_group, balance) pairs. Balances are added up
-    by licence group first, because the limit applies once per licence and not
-    once per brand.
+    holdings is a list of (licence_group, balance); the limit applies per licence, not brand.
     """
     totals = {}
     for licence_group, balance in holdings:
@@ -142,15 +119,11 @@ def fscs_check(holdings, limit=FSCS_LIMIT):
 
 
 def breakeven_bond_rate(bond_now, easy_rate, wait_months):
-    """The bond rate a saver has to find after waiting to match fixing now.
-
-    The comparison runs over 12 months. Every month spent waiting earns the easy
-    access rate when it could have earned the bond rate, and that shortfall has
-    to be made up in the months that are left.
+    """Bond rate needed after waiting wait_months to match fixing now, over 12 months.
 
         breakeven = bond_now + (bond_now - easy_rate) * wait / (12 - wait)
 
-    wait_months has to be between 1 and 11 or it raises a ValueError.
+    wait_months must be 1 to 11, otherwise ValueError.
     """
     if not 0 < wait_months < 12:
         raise ValueError("wait_months must be between 1 and 11")
@@ -158,11 +131,7 @@ def breakeven_bond_rate(bond_now, easy_rate, wait_months):
 
 
 def interest_if_waiting(balance, easy_rate, bond_later, wait_months):
-    """First year interest in pounds from waiting and then fixing.
-
-    The balance earns easy_rate for wait_months and bond_later for the rest of
-    the 12 months.
-    """
+    """First-year interest: easy_rate for wait_months, then bond_later for the rest."""
     return round(
         interest(balance, easy_rate, wait_months)
         + interest(balance, bond_later, 12 - wait_months),
@@ -180,27 +149,12 @@ def simulate_waiting(
     draws=10000,
     seed=1,
 ):
-    """Estimates how often waiting beats fixing now, with a bootstrap simulation.
+    """Bootstrap estimate of how often waiting beats fixing now.
 
-    Each draw picks one past change in the bond rate and shifts it so the draws
-    are centred on expected_change. So history gives the spread of outcomes and
-    the caller gives the central view. The interest from waiting at that rate is
-    then compared with the interest from fixing now.
-
-        balance          pounds to be saved
-        bond_now         the bond rate on offer today, in percent
-        easy_rate        the easy access rate earned while waiting, in percent
-        wait_months      how long the saver waits before fixing
-        past_changes     past changes in the bond rate over the same number of
-                         months, in percentage points
-        expected_change  the central expected change in the bond rate
-        draws            how many outcomes to simulate
-        seed             seed for the random generator, fixed so the results
-                         can be repeated
-
-    It returns the share of draws where waiting earned more, the average gain in
-    pounds and the 10th, 50th and 90th percentile gains. An empty past_changes
-    raises a ValueError.
+    Each draw takes a past bond rate change over the same horizon (past_changes, in points)
+    and recentres it on expected_change; seed makes runs repeatable. Returns the share of
+    draws where waiting wins, the mean gain and the 10th/50th/90th percentile gains, in
+    pounds. Raises ValueError if past_changes is empty.
     """
     if not past_changes:
         raise ValueError("past_changes cannot be empty")
@@ -228,11 +182,9 @@ def simulate_waiting(
 def fix_or_wait(
     balance, bond_now, easy_rate, wait_months, past_changes, expected_change=0.0
 ):
-    """The fix now or wait verdict, with the numbers behind it.
+    """Fix-or-wait verdict with the numbers behind it.
 
-    The verdict is "wait" only when the bond rate that expected_change points to
-    is above the breakeven rate. The simulation results are included to show how
-    likely waiting is to pay off.
+    "wait" only if the bond rate implied by expected_change is above breakeven.
     """
     needed = breakeven_bond_rate(bond_now, easy_rate, wait_months)
     implied = bond_now + expected_change
@@ -258,31 +210,18 @@ def fix_or_wait(
 def project_easy_access(
     rate_now, recent_changes, future_changes, intercept, weights, months=12
 ):
-    """Projects the existing easy access rate forward, month by month.
+    """Projects the existing easy access rate month by month with the pass-through model.
 
-    It uses the pass through model. Each month's change in the rate is the
-    intercept plus the weighted sum of the most recent Bank Rate changes, with
-    the newest change taking the first weight.
-
-        rate_now        the current rate in percent
-        recent_changes  the latest monthly Bank Rate changes, newest first, at
-                        least as many as there are weights
-        future_changes  assumed Bank Rate changes for the months ahead, oldest
-                        first, at least months - 1 of them
-        intercept       the fitted intercept of the model
-        weights         the fitted weights of the model
-        months          how many months to project
-
-    It returns the projected rate at the end of each month. If either list of
-    changes is too short it raises a ValueError.
+    Monthly change = intercept + weights x the latest Bank Rate changes, newest first.
+    recent_changes is newest first (at least len(weights)); future_changes is oldest first
+    (at least months - 1). Returns the rate at each month end. Raises ValueError if either
+    list is too short.
     """
     if len(recent_changes) < len(weights):
         raise ValueError("recent_changes must hold at least as many values as weights")
     if len(future_changes) < months - 1:
         raise ValueError("future_changes must hold at least months minus 1 values")
-    # One timeline of Bank Rate changes, oldest first. The known history comes
-    # first and then the assumed future. Each step reads the most recent
-    # len(weights) of them.
+    # One timeline, oldest first: known history, then the assumed future.
     changes = list(reversed(recent_changes[: len(weights)])) + list(future_changes)
     known = len(weights)
     rate = rate_now

@@ -1,10 +1,7 @@
-"""Loads the Bank of England OIS curves into staging.ois_curve.
+"""Loads Bank of England month-end OIS spot and forward curves into staging.ois_curve.
 
-The month end OIS spot and forward curves come as three Excel workbooks inside
-one zip. This reads the monthly maturities from 1 to 60 months out of each
-workbook and stores them long, one row per month, curve and maturity.
-
-The project uses the OIS curve as what the market expects Bank Rate to be.
+Maturities 1-60 months, one row per month, curve and maturity. Used as the market's expected
+Bank Rate path.
 """
 
 import datetime
@@ -30,9 +27,7 @@ with zipfile.ZipFile(ZIP_PATH) as archive:
         )
         for sheet_name in workbook.sheetnames:
             sheet_rows = list(workbook[sheet_name].iter_rows(values_only=True))
-            # Only the sheets with a maturity for every month have "months:" in
-            # their third row. The others are notes, or curves with half yearly
-            # maturities.
+            # Only sheets with monthly maturities have "months:" in row 3; skip the rest.
             if (
                 len(sheet_rows) < 5
                 or not sheet_rows[2]
@@ -40,10 +35,8 @@ with zipfile.ZipFile(ZIP_PATH) as archive:
             ):
                 continue
             kind = "spot" if "spot" in sheet_name.lower() else "fwd"
-            # The first four rows are titles. After that the data starts on row
-            # 5 in the newest workbook and on row 6 in the older two, so a data
-            # row is spotted by the date in its first cell and not by its row
-            # number.
+            # Data starts on row 5 or 6 depending on the workbook, so rows are matched by
+            # the date in their first cell.
             for row in sheet_rows[4:]:
                 if not row or not isinstance(
                     row[0], (datetime.datetime, datetime.date)
@@ -60,7 +53,6 @@ ois = pd.DataFrame(rows, columns=["obs_date", "kind", "maturity_months", "rate"]
 
 con = duckdb.connect("data/warehouse.duckdb")
 con.execute("CREATE SCHEMA IF NOT EXISTS staging")
-# This lets SQL read the DataFrame as a table called ois_rows.
 con.register("ois_rows", ois)
 
 con.execute("""
@@ -84,8 +76,7 @@ print(con.sql("""
     FROM staging.ois_curve
 """))
 
-# Gap check. Every month from January 2009 to the latest one should have a
-# curve. This prints the months that don't, so it should print an empty table.
+# Gap check: months since January 2009 with no curve. Should print an empty table.
 print(con.sql("""
     SELECT expected.month AS missing_month
     FROM (

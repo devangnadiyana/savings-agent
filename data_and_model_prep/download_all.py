@@ -1,14 +1,7 @@
-"""Downloads all the raw data into data/raw and writes a manifest.
+"""Downloads raw data to data/raw and writes data/raw/manifest.json.
 
-The data is the Bank of England interest rate series, their yield curve files
-and their NMG household survey, two CPI series from the ONS and the ISA tables
-from HMRC.
-
-Every download is checked before it replaces an older copy. The manifest is
-data/raw/manifest.json and it keeps the URL, time, size and result for every
-file.
-
-Run it from this folder.
+Sources: Bank of England rate series, yield curves and NMG survey; ONS CPI; HMRC ISA tables.
+Each file is validated before it replaces an existing copy.
 
     python download_all.py
 """
@@ -22,8 +15,7 @@ import requests
 
 RAW = Path("data/raw")
 HEADERS = {"User-Agent": "savings-agent-data/0.1 (personal research project)"}
-# The month names are typed out because strftime("%b") follows the computer's
-# language, and the Bank wants the English ones like Jan.
+# Typed out because strftime("%b") depends on the locale.
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 IADB = "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp"
 BOE_MEDIA = "https://www.bankofengland.co.uk/-/media/boe/files/statistics"
@@ -32,8 +24,7 @@ ONS_CSV = (
     "&uri=/economy/inflationandpriceindices/timeseries"
 )
 
-# A short description for every series code. The Bank's own titles for the codes
-# get downloaded to boe/series_titles_raw.csv.
+# Short descriptions; the Bank's own titles are saved to boe/series_titles_raw.csv.
 BOE_SERIES = {
     "IUDBEDR": "Bank Rate, daily",
     "IUMABEDR": "Bank Rate, monthly average",
@@ -52,7 +43,7 @@ BOE_SERIES = {
     "CFMZ6IH": "Rate earned: new household time deposits",
 }
 
-# Where each file is saved under data/raw and the URL it comes from.
+# Path under data/raw -> source URL.
 FILES = {
     "boe/yield_curves/glcnominalmonthedata.zip": f"{BOE_MEDIA}/yield-curves/glcnominalmonthedata.zip",
     "boe/yield_curves/oismonthedata.zip": f"{BOE_MEDIA}/yield-curves/oismonthedata.zip",
@@ -75,10 +66,9 @@ def boe_date(day: dt.date) -> str:
 
 
 def iadb_url(codes: str, start: dt.date, layout: str) -> str:
-    """Builds the csv download URL for the given series codes from start to today.
+    """CSV download URL for the series codes, from start to today.
 
-    layout is the database's CSVF option. "TN" gives the data table on its own
-    and "TT" puts the series titles above it.
+    layout is the CSVF option: "TN" data only, "TT" with series titles above.
     """
     return (
         f"{IADB}?csv.x=yes&Datefrom={boe_date(start)}"
@@ -93,10 +83,9 @@ def looks_like_html(head: bytes) -> bool:
 
 
 def download(url: str, target: Path) -> int:
-    """Downloads url to target and returns the size in bytes.
+    """Downloads url to target and returns its size in bytes.
 
-    The download goes to a .part file first and only moves into place after it
-    passes the checks, so a failed download never replaces a good file.
+    Writes to a .part file, moved into place only after the checks pass.
     """
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_name(target.name + ".part")
@@ -107,12 +96,11 @@ def download(url: str, target: Path) -> int:
                 out.write(chunk)
     with partial.open("rb") as saved:
         head = saved.read(2000)
-    # The server can send an error page with status 200, so the content gets
-    # checked too.
+    # Servers can return an error page with status 200, so check the content too.
     if looks_like_html(head):
         partial.unlink()
         raise ValueError("server sent a web page instead of data")
-    # zip, xlsx and ods files are all zip files inside, and those start with PK.
+    # zip, xlsx and ods are all zip archives, which start with PK.
     if target.suffix in {".zip", ".xlsx", ".ods"} and not head.startswith(b"PK"):
         partial.unlink()
         raise ValueError("file is not a valid zip/xlsx/ods")
@@ -172,8 +160,7 @@ def main() -> None:
             )
             print(f"OK    {name:<45} {detail}")
         except Exception as error:
-            # One file failing shouldn't stop the rest. The error goes in the
-            # manifest and gets counted in the last line.
+            # Record the failure in the manifest and carry on.
             entry["ok"] = False
             entry["error"] = str(error)
             print(f"FAIL  {name:<45} {error}")

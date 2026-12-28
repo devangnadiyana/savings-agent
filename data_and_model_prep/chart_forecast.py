@@ -1,8 +1,4 @@
-"""Draws how the forecast did in its tests.
-
-This is the chart for finding 6. It reads the two csv files that forecast.py
-writes to data/ and saves charts/forecast.png, so run forecast.py first.
-"""
+"""Forecast test results (finding 6) -> charts/forecast.png. Reads the CSVs written by forecast.py."""
 
 import os
 from pathlib import Path
@@ -16,7 +12,7 @@ os.chdir(Path(__file__).parent)
 
 one_month = pd.read_csv("data/forecast_walkforward.csv", parse_dates=["target_month"])
 twelve_months = pd.read_csv("data/forecast_twelve_months.csv", parse_dates=["month"])
-# Each twelve month forecast is plotted at the month it was forecasting.
+# Plot each 12-month forecast at the month it forecasts.
 twelve_months["target_month"] = twelve_months["month"] + pd.DateOffset(months=12)
 
 naive_miss = one_month["naive_error"].mean()

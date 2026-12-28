@@ -1,24 +1,10 @@
-"""Phase 3. Forecasts the existing easy access rate and tests the forecast.
+"""Phase 3: forecasts the existing easy access rate (finding 6).
 
-The question is whether anything predicts next month's rate better than
-assuming it won't move. Two models are compared against that naive forecast.
+Compares a pass-through regression on the last six Bank Rate changes and a gradient-boosting
+model against a no-change baseline, using walk-forward tests. The pass-through model is then
+projected 12 months under three Bank Rate paths: no change, OIS-implied and actual.
 
-    pass through model  linear regression on the last six monthly changes in
-                        Bank Rate
-    gradient boosting   the same lags plus the current rate levels and gaps
-
-Both are scored with a walk forward test. For each month the model is fitted
-only on the months before it, so no forecast has seen its own answer. The pass
-through model is then rolled forward 12 months under three Bank Rate paths,
-which are no change, the path the OIS forward curve points to and the path
-that really happened.
-
-It prints finding 6 and writes three files.
-
-    serving/forecast.json            the fitted model, its test scores, next
-                                     month's forecast and four scenarios
-    data/forecast_walkforward.csv    the one month test, for the chart
-    data/forecast_twelve_months.csv  the twelve month test, for the chart
+Writes serving/forecast.json, data/forecast_walkforward.csv and data/forecast_twelve_months.csv.
 """
 
 import json
@@ -36,8 +22,7 @@ from savings_maths import project_easy_access
 os.chdir(Path(__file__).parent)
 con = duckdb.connect("data/warehouse.duckdb", read_only=True)
 
-# Everything is cast to DOUBLE because scikit-learn wants floats and not DuckDB
-# decimals.
+# Cast to DOUBLE: scikit-learn needs floats, not DuckDB decimals.
 data = con.sql("""
     SELECT month, CAST(COLUMNS(* EXCLUDE (month)) AS DOUBLE)
     FROM mart.model_features
@@ -49,8 +34,7 @@ bank_rate = con.sql("""
     WHERE bank_rate_end IS NOT NULL
     ORDER BY month
 """).df().set_index("month")["bank_rate_end"]
-# The OIS forward curve, one row per month and one column per maturity from 1 to
-# 12.
+# OIS forward curve: one row per month, one column per maturity (1 to 12 months).
 forward_curve = con.sql("""
     SELECT month, maturity_months, CAST(rate AS DOUBLE) AS rate
     FROM staging.ois_curve
@@ -73,13 +57,11 @@ EXTRA = LAGS + [
     "gap_to_bank_rate",
     "gap_to_new",
 ]
-# Forecasts are scored from TEST_START. They start earlier, at WARM_UP_START, to
-# build up the record of past errors that the interval is sized from.
+# Scored from TEST_START; WARM_UP_START builds the error history that sizes the interval.
 TEST_START = pd.Timestamp("2023-01-01")
 WARM_UP_START = pd.Timestamp("2019-01-01")
 
-# The months where we know what happened next. The latest month has no next
-# month yet.
+# Months whose next month is known (all but the latest).
 known = data[data["target_change"].notna()].reset_index(drop=True)
 latest = data.iloc[-1]
 
@@ -97,8 +79,7 @@ def tree_model():
 
 print("\nPHASE 3. CAN ANYTHING BEAT 'NEXT MONTH EQUALS THIS MONTH'\n")
 
-# Walk forward, one month ahead. Fit on the months before this one, then
-# forecast this month's target.
+# Walk forward one month ahead, fitting only on earlier months.
 rows = []
 for position in range(len(known)):
     month = known.loc[position, "month"]
@@ -119,15 +100,12 @@ for position in range(len(known)):
     )
 walk = pd.DataFrame(rows)
 
-# Absolute errors. The naive forecast is no change, so its error is just the
-# size of the change that happened.
+# Absolute errors. The naive forecast is no change, so its error is the actual change.
 walk["naive_error"] = walk["actual_change"].abs()
 walk["line_error"] = (walk["actual_change"] - walk["line_change"]).abs()
 walk["trees_error"] = (walk["actual_change"] - walk["trees_change"]).abs()
 
-# The 80% interval is the 0.8 quantile of the absolute errors made before each
-# forecast, once there are at least 24 of them. Only earlier errors are used,
-# the same as it would have been at the time.
+# 80% interval: 0.8 quantile of earlier absolute errors, once there are at least 24.
 half_widths = []
 for position in range(len(walk)):
     earlier = walk["line_error"].iloc[:position]
@@ -189,9 +167,8 @@ print(
     "% of scored months",
 )
 
-# Twelve months ahead. The model forecasts one month, so each forecast is fed
-# back in for 12 steps. After the first step it needs Bank Rate changes that
-# haven't happened yet, so it's given three paths in turn.
+# 12 months ahead: each one-month forecast is fed back in for 12 steps, under three
+# Bank Rate paths for the changes that have not happened yet.
 print(
     "\nTwelve months ahead, the pass through model rolled forward under three "
     "Bank Rate paths"
@@ -202,8 +179,7 @@ for position in range(len(known)):
     month = known.loc[position, "month"]
     target_month = month + pd.DateOffset(months=HORIZON)
     actual = data.loc[data["month"] == target_month, "ea_existing"]
-    # Skip the months before the test window, and the months where the rate a
-    # year later isn't in the data yet.
+    # Skip months before the test window or without a rate a year later.
     if month < TEST_START or actual.empty:
         continue
     past = known.iloc[:position]
@@ -229,9 +205,8 @@ for position in range(len(known)):
     )[-1]
     record["bank_rate_now"] = bank_rate[month]
     record["bank_rate_actual"] = bank_rate[target_month]
-    # The market path is Bank Rate now plus the OIS forward rate at each horizon
-    # minus the 1 month spot rate. Taking off the spot rate ties the curve to
-    # today's Bank Rate. A month with no curve is skipped.
+    # Market path: Bank Rate now + OIS forward at each horizon - 1-month spot, which anchors
+    # the curve to today's Bank Rate. Months without a curve are skipped.
     if month in forward_curve.index and month in spot_1m.index:
         expected = [
             bank_rate[month] + forward_curve.loc[month, step] - spot_1m[month]
@@ -247,7 +222,7 @@ for position in range(len(known)):
     long_rows.append(record)
 long_test = pd.DataFrame(long_rows)
 
-# pandas leaves a month with no market path out of the average for that column.
+# mean() skips NaN, so months without a market path drop out of that column's average.
 long_scores = {
     name: float((long_test["actual"] - long_test[name]).abs().mean())
     for name in ["naive", "model_hold", "model_market", "model_actual"]
@@ -297,8 +272,7 @@ print(
     round(bank_rate_market, 3),
 )
 
-# The final model, fitted on every month where we know what happened next. This
-# is the model the API serves, an intercept and six weights.
+# Final model (intercept + six weights), fitted on every known month. The API serves this.
 final = LinearRegression().fit(known[LAGS], known["target_change"])
 weights = [float(weight) for weight in final.coef_]
 intercept = float(final.intercept_)
@@ -307,9 +281,8 @@ rate_now = float(latest["ea_existing"])
 half_width = float(np.quantile(walk["line_error"], 0.8))
 next_month = project_easy_access(rate_now, recent, [], intercept, weights, months=1)[0]
 
-# Scenarios from the latest month. Each one is 11 monthly Bank Rate changes. The
-# market scenario uses the newest forward curve dated no later than the latest
-# savings month.
+# Scenarios from the latest month, 11 monthly Bank Rate changes each. The market scenario
+# uses the newest curve dated no later than the latest savings month.
 latest_curve_month = max(
     month for month in forward_curve.index if month <= latest["month"]
 )
@@ -331,8 +304,7 @@ scenario_changes = {
 scenarios = {}
 for name, changes in scenario_changes.items():
     path = project_easy_access(rate_now, recent, changes, intercept, weights, months=12)
-    # Interest on £10,000 over the year is the average of the 12 monthly rates
-    # times 100.
+    # Interest on £10,000 for the year = mean of the 12 monthly rates x 100.
     scenarios[name] = {
         "bank_rate_changes": changes,
         "path": path,
@@ -350,8 +322,7 @@ for name, result in scenarios.items():
         "%, interest on £10,000 over the year £" + str(result["interest_on_10k"]),
     )
 
-# allow_nan=False turns a NaN in the results into an error right here, where
-# it's easy to trace, and not invalid JSON for the API to trip over later.
+# allow_nan=False: fail here on NaN rather than write invalid JSON for the API.
 Path("serving").mkdir(exist_ok=True)
 Path("serving/forecast.json").write_text(
     json.dumps(
@@ -400,7 +371,7 @@ Path("serving/forecast.json").write_text(
     encoding="utf-8",
 )
 
-# The test results that chart_forecast.py draws.
+# Test results for chart_forecast.py.
 chart_data = walk[walk["month"] >= TEST_START].copy()
 chart_data["target_month"] = chart_data["month"] + pd.DateOffset(months=1)
 chart_data["actual_rate"] = chart_data["rate_now"] + chart_data["actual_change"]

@@ -1,8 +1,4 @@
-"""Draws the fix or wait backtest month by month.
-
-This is the chart for finding 7. It reads mart.fix_or_wait and saves
-charts/fix_or_wait.png.
-"""
+"""Fix-or-wait backtest by month (finding 7): mart.fix_or_wait -> charts/fix_or_wait.png."""
 
 import os
 from pathlib import Path
@@ -31,7 +27,7 @@ figure, (axis,) = new_chart(
     "Interest gained or lost over the first 12 months on £10,000, by the month "
     "the saver was deciding",
 )
-# On a date axis the bar width is in days. 24 leaves a gap between the months.
+# Bar width is in days on a date axis; 24 leaves a gap between months.
 axis.bar(
     fixing_won["month"],
     fixing_won["gain"],

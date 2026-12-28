@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 
 os.chdir(Path(__file__).parent)
 
-# IUDBEDR is the Bank of England code for the daily Bank Rate series.
+# IUDBEDR: daily Bank Rate.
 con = duckdb.connect("data/warehouse.duckdb", read_only=True)
 bank_rate = con.sql("""
     SELECT obs_date, value

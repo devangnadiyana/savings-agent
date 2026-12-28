@@ -1,14 +1,10 @@
-"""Loads the NMG household survey and the HMRC cash ISA table.
+"""Loads the NMG household survey and HMRC cash ISA data.
 
-It builds two staging tables.
+    staging.nmg       household answers from 2011 onwards, survey codes plus weights
+    staging.isa_cash  cash ISA accounts, subscriptions and market value by tax year
 
-    staging.nmg       one row per household answer from 2011 onwards, with
-                      the survey weight. Answers stay as the survey's codes.
-    staging.isa_cash  adult cash ISA accounts subscribed, amounts subscribed
-                      and market value, by tax year
-
-The survey workbook is about 75 MB and has over a thousand columns per sheet,
-so it's read one row at a time and only the columns in WANTED are kept.
+The survey workbook is about 75 MB with over 1,000 columns per sheet, so it is streamed row by
+row and only the WANTED columns are kept.
 """
 
 import datetime
@@ -24,7 +20,7 @@ os.chdir(Path(__file__).parent)
 NMG_PATH = Path("data/raw/boe/nmg/nmg_2011_2026.xlsx")
 ISA_PATH = Path("data/raw/hmrc/isa_tables_2025.ods")
 
-# The survey's column names and what each one is called in the warehouse.
+# Survey column name -> warehouse column name.
 WANTED = {
     "we_factor": "weight",
     "fgenage_1": "age",
@@ -39,11 +35,9 @@ WANTED = {
 
 
 def survey_month(sheet_name):
-    """Works out the date of a survey wave from its sheet name.
+    """Date of a survey wave from its sheet name ("2014" or "March 2025").
 
-    Yearly sheets like "2014" get September, because the workbook's
-    Instructions sheet says that's when the yearly surveys ran. Later sheets are
-    named by month, like "March 2025".
+    Yearly sheets map to September, when the Instructions sheet says they ran.
     """
     if sheet_name.isdigit():
         return datetime.date(int(sheet_name), 9, 1)
@@ -55,8 +49,7 @@ workbook = load_workbook(NMG_PATH, read_only=True)
 wave_order = 0
 
 for sheet_name in workbook.sheetnames:
-    # Wave sheets are named by a year or by a month and a year. Anything else is
-    # skipped.
+    # Wave sheets are named "2014" or "March 2025"; skip anything else.
     if not sheet_name[-4:].isdigit():
         continue
     wave_order += 1
@@ -65,11 +58,10 @@ for sheet_name in workbook.sheetnames:
         str(cell).strip().lower() if cell is not None else ""
         for cell in next(row_iterator)
     ]
-    # Columns are found by name because their position changes between waves and
-    # not every question is asked in every wave.
+    # Match columns by name: positions vary by wave and not every question is in every wave.
     position = {name: header.index(name) for name in WANTED if name in header}
     for row in row_iterator:
-        # The first column is the weight and it's only empty on blank rows.
+        # First column is the weight, empty only on blank rows.
         if row[0] is None:
             continue
         record = {
@@ -90,11 +82,9 @@ isa_sheets = pd.read_excel(ISA_PATH, engine="odf", sheet_name=None, header=None)
 
 
 def labelled_row(sheet, label_start, after=0):
-    """Finds the first row whose first cell starts with label_start.
+    """First row from `after` whose first cell starts with label_start.
 
-    It starts looking from row after. Rows are found by their label and not by
-    their position, so if HMRC changes the layout this fails with an error
-    instead of quietly loading the wrong row.
+    Matching on the label means a layout change raises instead of loading the wrong row.
     """
     for row_number in range(after, len(sheet)):
         if str(sheet.iloc[row_number, 0]).strip().startswith(label_start):
@@ -102,9 +92,7 @@ def labelled_row(sheet, label_start, after=0):
     raise ValueError("no row starts with " + label_start)
 
 
-# Table 9.4 has the subscriptions and table 9.6 has the market values. The tax
-# years run across the columns, under a header row of year labels at the top of
-# each block.
+# Table 9.4: subscriptions; 9.6: market values. Tax years run across the columns.
 subscriptions = isa_sheets["9_4_ISA_subscriptions"]
 values = isa_sheets["9_6_ISA_market_values"]
 count_header = labelled_row(subscriptions, "Number of accounts subscribed")
@@ -123,9 +111,7 @@ for header_row, data_row, sheet, field in (
     for column in range(1, sheet.shape[1]):
         year_label = str(sheet.iloc[header_row, column]).strip()
         cell = sheet.iloc[data_row, column]
-        # Keep the numeric cells that sit under a tax year. The first 12
-        # characters are the year itself, like 2023 to 2024, without the note
-        # that sometimes follows it.
+        # Numeric cells under a tax year; [:12] drops any note after the year label.
         if (
             year_label[:4].isdigit()
             and isinstance(cell, (int, float))
@@ -141,8 +127,7 @@ con.execute("CREATE SCHEMA IF NOT EXISTS staging")
 con.register("nmg_rows", nmg)
 con.register("isa_rows", isa)
 
-# Answers stay as the survey's codes here. The labels get added in
-# mart.households.
+# Answers stay as survey codes; labels are added in mart.households.
 con.execute("""
     CREATE OR REPLACE TABLE staging.nmg AS
     SELECT

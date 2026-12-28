@@ -1,12 +1,8 @@
-"""Phase 4. Fix now or wait, tested on every month since 2011.
+"""Phase 4: fix now or wait, backtested monthly since 2011 (finding 7).
 
-It prints finding 7 from mart.fix_or_wait. That is how often waiting 3 or 6
-months before fixing for a year beat fixing straight away, whether the OIS
-curve picked those months out in advance and how well it predicted the bond
-rate.
-
-It ends with the decision for the latest month, worked out by
-savings_maths.fix_or_wait, which is the same function the API calls.
+Reads mart.fix_or_wait: how often waiting 3 or 6 months beat fixing straight away, whether the
+OIS curve anticipated those months, and how well it predicted the bond rate. Ends with the
+decision for the latest month from savings_maths.fix_or_wait, the function the API uses.
 """
 
 import os
@@ -119,7 +115,7 @@ print(con.sql("""
     WHERE bond_in_6m IS NOT NULL AND market_bond_6m IS NOT NULL
 """).df().to_string(index=False))
 
-# The latest month with a market view, as plain floats for the maths module.
+# Latest month with a market view, as floats for savings_maths.
 today = con.sql("""
     SELECT
         month,
@@ -134,8 +130,7 @@ today = con.sql("""
 """).fetchone()
 month, bond_now, easy_now, market_bond_3m, market_bond_6m = today
 
-# Every change the bond rate has made over 3 and over 6 months. This is the
-# history the simulation draws from.
+# Past 3- and 6-month changes in the bond rate, sampled by the simulation.
 past_changes = {}
 for wait_months in (3, 6):
     past_changes[wait_months] = [row[0] for row in con.sql(f"""

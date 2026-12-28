@@ -1,13 +1,9 @@
-"""Writes the JSON files the API reads.
+"""Writes the JSON files the API serves; forecast.json is written by forecast.py.
 
-The API never opens the warehouse. This runs the queries once and saves the
-answers as four small files in serving/. The fifth one, forecast.json, is
-written by forecast.py.
-
-    latest.json           the newest rates and the gaps between them
-    findings.json         findings 1 to 5 and 7, and Bank Rate changes since 2016
-    decision_inputs.json  what the fix or wait decision needs
-    customers.json        finding 8, who holds the cash
+    latest.json           newest rates and the gaps between them
+    findings.json         findings 1-5 and 7, Bank Rate changes since 2016
+    decision_inputs.json  inputs for the fix-or-wait decision
+    customers.json        finding 8: who holds the cash
 """
 
 import datetime
@@ -34,21 +30,14 @@ def one(sql):
 
 
 def plain(value):
-    """Turns a value json can't write into one it can.
-
-    A Decimal becomes a float and a date becomes text.
-    """
+    """Makes a value JSON-serialisable: Decimal to float, date to text."""
     if isinstance(value, Decimal):
         return float(value)
     return str(value)
 
 
 def save(name, content):
-    """Writes content to serving/name as JSON.
-
-    allow_nan=False turns a NaN in the results into an error at build time, and
-    not invalid JSON for the API to serve.
-    """
+    """Writes content to serving/name as JSON; allow_nan=False fails on NaN at build time."""
     Path("serving").mkdir(exist_ok=True)
     Path("serving", name).write_text(
         json.dumps(content, indent=2, default=plain, allow_nan=False) + "\n",
@@ -57,8 +46,7 @@ def save(name, content):
     print("saved serving/" + name)
 
 
-# Two "latest" months. Rates earned on existing balances come out later than
-# advertised rates, so each block uses the newest month it has.
+# Two "latest" months: rates on existing balances are published later than advertised ones.
 save(
     "latest.json",
     {
@@ -177,9 +165,7 @@ save(
     },
 )
 
-# Everything the API needs for the fix or wait decision. That's the latest
-# quoted rates, the bond rates the market points to and every past 3 and 6 month
-# change in the bond rate for the simulation to draw from.
+# Fix-or-wait inputs: latest rates, market-implied bond rates, past 3/6-month bond changes.
 quoted = one("""
     SELECT month, bond_now, easy_now, market_bond_3m, market_bond_6m
     FROM mart.fix_or_wait
@@ -211,7 +197,7 @@ save(
     },
 )
 
-# The filter for the newest survey wave, shared by the queries below.
+# Newest survey wave, shared by the queries below.
 latest_wave = "wave_order = (SELECT max(wave_order) FROM mart.households)"
 save(
     "customers.json",

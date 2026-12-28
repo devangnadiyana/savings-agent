@@ -1,18 +1,9 @@
-"""Savings Agent API.
+"""Savings Agent API (FastAPI).
 
-A small FastAPI app that answers three questions for a UK saver. What does
-doing nothing cost, should they fix now or wait, and how much of their money
-sits above the deposit protection limit.
+Serves the cost of doing nothing, fix-or-wait verdicts and FSCS checks from the JSON files
+in data_and_model_prep/serving. Stateless; all calculations come from savings_maths.py.
 
-It reads five JSON files from data_and_model_prep/serving when it starts and
-never opens the warehouse. It keeps nothing between requests. All the sums are
-done by savings_maths.py, the same module the backtest uses.
-
-Run it from this folder.
-
-    python -m uvicorn main:app --reload
-
-The interactive docs are then at http://127.0.0.1:8000/docs
+    python -m uvicorn main:app --reload    # docs at http://127.0.0.1:8000/docs
 """
 
 import json
@@ -22,8 +13,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
-# savings_maths.py lives with the analysis code. Importing it from there means
-# there is only one copy of every formula.
+# Import savings_maths from the analysis folder so each formula exists once.
 PREP = Path(__file__).resolve().parent.parent / "data_and_model_prep"
 sys.path.insert(0, str(PREP))
 import savings_maths as sm  # noqa: E402
@@ -182,11 +172,7 @@ def cost_of_doing_nothing(
         ),
     ),
 ):
-    """What staying on the current rate costs, in pounds.
-
-    The cost is worked out against a new easy access account and against a new
-    1 year bond.
-    """
+    """Cost in pounds of staying put, vs a new easy access account and a new 1-year bond."""
     savings = LATEST["savings"]
     rate = savings["ea_existing"] if current_rate is None else current_rate
     return {
@@ -226,8 +212,7 @@ def fix_or_wait(
     ),
 ):
     """The fix now or wait verdict for a saver about to fix for a year."""
-    # This is checked by hand because the serving files only have a market view
-    # and a history for these two waits.
+    # The serving files only hold market views and history for 3- and 6-month waits.
     if wait_months not in (3, 6):
         raise HTTPException(status_code=422, detail="wait_months must be 3 or 6")
     waiting_rate = DECISION["easy_now"] if easy_rate is None else easy_rate
@@ -283,8 +268,7 @@ def recommend(
     ),
 ):
     """All three answers for one balance in a single response."""
-    # The endpoint functions are called directly here, so every argument is
-    # passed in by name and nothing is left to its Query default.
+    # Endpoints are called directly, so pass every argument: the defaults are Query objects.
     return {
         "cost_of_doing_nothing": cost_of_doing_nothing(
             balance=balance, current_rate=current_rate

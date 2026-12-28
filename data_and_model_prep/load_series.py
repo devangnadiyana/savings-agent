@@ -1,13 +1,10 @@
-"""Loads the Bank of England and ONS csv files into the DuckDB warehouse.
+"""Loads the Bank of England and ONS CSVs into the DuckDB warehouse. Rebuilt on every run.
 
-It builds four staging tables and two mart tables. Every table is rebuilt from
-the raw files on each run, so it's fine to run it again.
-
-    staging.boe_series      every series stacked long, one row per value
+    staging.boe_series      every series, long format
     staging.boe_monthly     one value per series per month
     mart.monthly_rates      one row per month, one column per series
     staging.cpi             CPI annual rate by month
-    mart.monthly_rates_cpi  monthly_rates joined to the CPI annual rate
+    mart.monthly_rates_cpi  monthly_rates joined to CPI
     staging.cpi_index       CPI index by month, 2015 = 100
 """
 
@@ -22,9 +19,8 @@ con = duckdb.connect("data/warehouse.duckdb")
 
 con.execute("CREATE SCHEMA IF NOT EXISTS staging")
 
-# Stacks every series file into one long table. Each file calls its value column
-# by its own series code, so both columns get renamed on the way in and the code
-# comes from the file name.
+# Stack every series file into one long table. Each file names its value column after its
+# series code, so rename on load and take the code from the file name.
 con.execute("""
     CREATE OR REPLACE TABLE staging.boe_series AS
     SELECT
@@ -44,9 +40,7 @@ print(con.sql("""
     FROM staging.boe_series
 """))
 
-# A daily series and a month end series can't sit in the same row until both are
-# monthly. So every series is cut down to one value per month, the average for a
-# daily series and the single value for a monthly one.
+# One value per series per month: the mean of a daily series, the value of a monthly one.
 con.execute("""
     CREATE OR REPLACE TABLE staging.boe_monthly AS
     SELECT
@@ -60,7 +54,7 @@ print(con.sql("SELECT count(*) AS n_rows FROM staging.boe_monthly"))
 
 con.execute("CREATE SCHEMA IF NOT EXISTS mart")
 
-# The wide table. One row per month and one column per series code.
+# Wide table: one row per month, one column per series code.
 con.execute("""
     CREATE OR REPLACE TABLE mart.monthly_rates AS
     PIVOT staging.boe_monthly
@@ -73,9 +67,8 @@ print(con.sql("""
     FROM mart.monthly_rates
 """))
 
-# The ONS file has notes at the top and then yearly, quarterly and monthly rows
-# in the same two columns. Only the monthly ones like '1989 JAN' are 8
-# characters long, so the length filter keeps just those.
+# The ONS file mixes notes with yearly, quarterly and monthly rows; only monthly ones
+# ('1989 JAN') are 8 characters long.
 con.execute("""
     CREATE OR REPLACE TABLE staging.cpi AS
     SELECT
@@ -94,8 +87,7 @@ print(con.sql("""
     FROM staging.cpi
 """))
 
-# Puts inflation next to the rates. LEFT JOIN keeps the months that have no CPI
-# figure yet.
+# Join CPI to the rates; LEFT JOIN keeps months with no CPI figure yet.
 con.execute("""
     CREATE OR REPLACE TABLE mart.monthly_rates_cpi AS
     SELECT *
@@ -107,8 +99,7 @@ print(con.sql("""
     FROM mart.monthly_rates_cpi
 """))
 
-# The price level itself, for comparing across many years. The file is laid out
-# the same way as the annual rate one.
+# CPI index level, for long-run comparisons. Same layout as the annual rate file.
 con.execute("""
     CREATE OR REPLACE TABLE staging.cpi_index AS
     SELECT
@@ -126,7 +117,7 @@ print(con.sql("""
     SELECT count(*) AS n_months, min(month) AS first_month, max(month) AS last_month
     FROM staging.cpi_index
 """))
-# Lists every table in the warehouse as a last check.
+# List every table as a final check.
 print(con.sql("""
     SELECT table_schema, table_name
     FROM information_schema.tables

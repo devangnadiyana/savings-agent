@@ -34,9 +34,8 @@ public record Money(long pence) implements Comparable<Money> {
     }
 
     /**
-     * Multiplies by a factor such as 0.045 for 4.5% and rounds to the nearest
-     * penny. An exact half penny goes to the even penny, so 12.5p becomes 12p
-     * and 17.5p becomes 18p. Fails if the factor is negative.
+     * Multiplies by a factor (0.045 for 4.5%), rounding half to even: 12.5p to 12p, 17.5p to 18p.
+     * Fails if the factor is negative.
      */
     public Money times(BigDecimal factor) {
         if (factor.signum() < 0) {

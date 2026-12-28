@@ -1,8 +1,4 @@
-"""Draws how far each rate has moved since November 2021.
-
-This is the chart for findings 3 to 5. It reads mart.pass_through and
-mart.pass_through_summary and saves charts/pass_through.png.
-"""
+"""Movement of each rate since November 2021 (findings 3-5) -> charts/pass_through.png."""
 
 import os
 from pathlib import Path
@@ -28,8 +24,7 @@ moves = con.sql("""
     FROM mart.pass_through
     ORDER BY month
 """).df()
-# The numbers for the title come from phase 1 of the summary table, which is the
-# rises up to the first full month at the peak.
+# Title figures: phase 1 of the summary table (rises up to the first full month at the peak).
 bank_rate_rise, saver_rise, measured_at = con.sql("""
     SELECT CAST(bank_rate_move AS DOUBLE), CAST(product_move AS DOUBLE), end_month
     FROM mart.pass_through_summary
@@ -60,7 +55,7 @@ axis.axhline(0, color=INK, linewidth=0.8)
 tidy(axis, "points since November 2021")
 label_line_ends(axis, ends, gap=0.3)
 axis.legend(loc="upper left", frameon=False, fontsize=9, labelcolor=INK)
-# The right hand margin holds the labels at the ends of the lines.
+# Right margin for the line-end labels.
 figure.subplots_adjust(top=0.84, left=0.08, right=0.77, bottom=0.08)
 
 Path("charts").mkdir(exist_ok=True)

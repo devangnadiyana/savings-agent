@@ -1,9 +1,8 @@
-"""Colours, font and helper functions shared by every chart.
+"""Shared chart colours, font and helpers.
 
-Each rate keeps the same colour in every chart. Blue is existing easy access,
-orange is new easy access and aqua is the 1 year bond. The three colours were
-checked so they can still be told apart with the common kinds of colour
-blindness. Bank Rate and other reference lines are grey.
+Each series keeps one colour across charts: blue existing easy access, orange new easy access,
+aqua 1-year bond, grey for Bank Rate and reference lines. The palette is checked against the
+common forms of colour blindness.
 """
 
 import matplotlib.pyplot as plt
@@ -18,16 +17,14 @@ BLUE = "#2a78d6"  # existing easy access
 ORANGE = "#eb6834"  # new easy access
 AQUA = "#1baf7a"  # new 1 year bond
 
-# DejaVu Sans comes with matplotlib, so text is the same width on every machine
-# and a title that fits on one fits on all of them.
+# DejaVu Sans ships with matplotlib, so text widths match on every machine.
 plt.rcParams["font.family"] = "DejaVu Sans"
 
 
 def new_chart(title, subtitle, rows=1, height=5.2):
-    """Starts a figure of rows stacked charts with a title and a subtitle.
+    """Returns (figure, axes) for `rows` stacked charts with a title and subtitle.
 
-    It returns the figure and a list of its axes, one per row. height is the
-    height of each row in inches.
+    height is per row, in inches.
     """
     figure, axes = plt.subplots(
         rows, 1, figsize=(9.5, height * rows), facecolor=SURFACE
@@ -43,7 +40,7 @@ def new_chart(title, subtitle, rows=1, height=5.2):
         fontweight="bold",
         color=INK,
     )
-    # The subtitle sits a fixed distance below the title whatever the height is.
+    # Fixed gap below the title at any figure height.
     figure.text(
         0.06,
         0.98 - 0.36 / (height * rows),
@@ -57,11 +54,7 @@ def new_chart(title, subtitle, rows=1, height=5.2):
 
 
 def tidy(axis, y_label, grid_axis="y"):
-    """Gives one chart the shared look.
-
-    That means no box around it, light grid lines and quiet ticks. grid_axis is
-    "y" for horizontal grid lines and "x" for vertical ones.
-    """
+    """Applies the shared look: no frame, light grid, quiet ticks. grid_axis is "y" or "x"."""
     axis.set_facecolor(SURFACE)
     for side in ("top", "right", "left"):
         axis.spines[side].set_visible(False)
@@ -73,11 +66,9 @@ def tidy(axis, y_label, grid_axis="y"):
 
 
 def label_line_ends(axis, ends, gap):
-    """Labels each line at its right hand end.
+    """Labels each line at its right end; ends is a list of (x, y, text).
 
-    ends is a list of (x, y, text) tuples, one per line. Labels are kept at
-    least gap apart in data units, so lines that end close together can still be
-    read. The figure needs a right hand margin to hold the labels.
+    Labels stay at least `gap` apart in data units. Leave a right margin for them.
     """
     label_y = None
     for x, y, text in sorted(ends, key=lambda end: end[1]):

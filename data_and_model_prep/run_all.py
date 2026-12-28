@@ -1,10 +1,5 @@
-"""Runs the whole project from the raw files in one go.
-
-It loads the raw files into the warehouse, builds the mart tables, prints the
-findings, writes the files the API reads and draws the charts.
-
-It doesn't download anything. If there is no data/raw folder yet, run
-download_all.py first.
+"""Runs the full pipeline from data/raw: load, build marts, print findings, write the serving
+files and draw the charts. Does not download; run download_all.py first.
 
     python run_all.py
 """
@@ -17,8 +12,7 @@ from pathlib import Path
 
 os.chdir(Path(__file__).parent)
 
-# Each step is a script and what it does. The order matters because each step
-# reads what the ones before it built.
+# (script, description), in order: each step reads what the earlier ones built.
 STEPS = [
     ("load_series.py", "raw Bank of England and ONS files into the warehouse"),
     ("load_ois.py", "the OIS curve, the market's forecast of Bank Rate"),
@@ -42,9 +36,7 @@ STEPS = [
     ("chart_savings_bands.py", "chart: who holds the cash"),
 ]
 
-# Each step runs as its own Python process. Agg makes matplotlib save the charts
-# without opening a window. UTF-8 keeps the pound sign and the table borders
-# readable when the output is saved to a file.
+# Agg saves charts without opening a window; UTF-8 keeps £ readable in saved logs.
 settings = dict(os.environ, MPLBACKEND="Agg", PYTHONIOENCODING="utf-8")
 
 started_all = time.time()
@@ -53,8 +45,7 @@ for script, what in STEPS:
     print(script, "-", what, flush=True)
     print("=" * 90, flush=True)
     started = time.time()
-    # check=True stops the whole run at the first step that fails, so later
-    # steps never read half built tables.
+    # check=True stops at the first failure, so no step reads half-built tables.
     subprocess.run([sys.executable, script], check=True, env=settings)
     print(f"({script} took {time.time() - started:.0f} seconds)", flush=True)
 

@@ -1,7 +1,4 @@
-"""Draws existing easy access against inflation since 2016.
-
-Saves the chart as charts/real_return.png. This is the chart behind finding 2.
-"""
+"""Existing easy access rate vs inflation since 2016 (finding 2) -> charts/real_return.png."""
 
 import os
 from pathlib import Path
@@ -12,9 +9,7 @@ import matplotlib.pyplot as plt
 os.chdir(Path(__file__).parent)
 con = duckdb.connect("data/warehouse.duckdb", read_only=True)
 
-# CFMZ6IQ is the rate existing easy access accounts paid. The real return is
-# that rate minus inflation. Below zero means the money bought less after a year
-# than it did before.
+# Real return: CFMZ6IQ (existing easy access) minus CPI inflation.
 df = con.sql("""
     SELECT
         month,

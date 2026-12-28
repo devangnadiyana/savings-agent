@@ -1,12 +1,8 @@
-"""Phase 5. Who holds the cash.
+"""Phase 5: who holds the cash (finding 8).
 
-It prints finding 8 from the NMG household survey in mart.households and the
-HMRC cash ISA table in staging.isa_cash. That is how households and cash are
-spread across the savings bands, the trend since 2014 and the split by age and
-by housing tenure.
-
-Every share is weighted, so each answer counts for the number of households
-it stands for. Pound totals use the middle of each band.
+Uses the NMG survey (mart.households) and HMRC cash ISA data (staging.isa_cash): spread across
+savings bands, the trend since 2014, and splits by age and housing tenure. Shares are
+survey-weighted; pound totals use band midpoints.
 """
 
 import os

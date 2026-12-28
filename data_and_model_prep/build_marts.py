@@ -1,16 +1,14 @@
-"""Builds the mart tables that every finding reads.
+"""Builds the mart tables used by every finding.
 
-It reads the staging tables and writes seven tables to the mart schema.
+    mart.savings_monthly       one row per month, all sources joined
+    mart.bank_rate_changes     every day Bank Rate changed
+    mart.pass_through          movement of each rate since November 2021
+    mart.pass_through_summary  pass-through by product across three phases
+    mart.model_features        forecast inputs and targets
+    mart.fix_or_wait           fix now vs wait, monthly since 2011
+    mart.households            NMG survey with labels and band midpoints
 
-    mart.savings_monthly       one row per month with every source joined in
-    mart.bank_rate_changes     one row for every day Bank Rate changed
-    mart.pass_through          how far each rate has moved since November 2021
-    mart.pass_through_summary  pass through by product over three phases
-    mart.model_features        the inputs and the target for the forecast
-    mart.fix_or_wait           fixing now against waiting, by month since 2011
-    mart.households            the NMG survey with labels and band midpoints
-
-Run it after load_series.py, load_ois.py and load_survey.py.
+Run after load_series.py, load_ois.py and load_survey.py.
 """
 
 import os
@@ -22,7 +20,7 @@ os.chdir(Path(__file__).parent)
 con = duckdb.connect("data/warehouse.duckdb")
 con.execute("CREATE SCHEMA IF NOT EXISTS mart")
 
-# One row per month, with names you can read in place of the series codes.
+# One row per month, with readable names in place of series codes.
 con.execute("""
     CREATE OR REPLACE TABLE mart.savings_monthly AS
     WITH month_end AS (
@@ -83,7 +81,7 @@ print(con.sql("""
     FROM mart.savings_monthly
 """))
 
-# Every day Bank Rate changed, found by comparing each day with the day before.
+# Days on which Bank Rate changed.
 con.execute("""
     CREATE OR REPLACE TABLE mart.bank_rate_changes AS
     SELECT
@@ -112,9 +110,8 @@ print(con.sql("""
     WHERE obs_date >= '2016-01-01'
 """))
 
-# How far each rate has moved since November 2021, which is the last full month
-# before the first rise. NULLIF leaves the percentage empty in that first month,
-# where Bank Rate hasn't moved yet and we'd be dividing by zero.
+# Change in each rate since November 2021, the last full month before the first rise.
+# NULLIF avoids a divide by zero in that month, before Bank Rate has moved.
 con.execute("""
     CREATE OR REPLACE TABLE mart.pass_through AS
     SELECT
@@ -142,8 +139,7 @@ print(con.sql("""
     FROM mart.pass_through
 """))
 
-# Pass through by product over three phases. UNPIVOT turns the rate columns into
-# one row per month and product, so one query covers all six products.
+# Pass-through by product and phase. UNPIVOT lets one query cover all six products.
 con.execute("""
     CREATE OR REPLACE TABLE mart.pass_through_summary AS
     WITH long AS (
@@ -210,10 +206,8 @@ print(con.sql("""
     FROM mart.pass_through_summary
 """))
 
-# The inputs and the target for the forecast, one row per month. Every input is
-# known by the end of its own month and only the two target columns look ahead.
-# The lags are worked out over all months before the WHERE runs, so the first
-# month we keep still has its full history behind it.
+# Forecast inputs and targets, one row per month. Only the two target columns look ahead.
+# Lags are computed before the WHERE, so the first month kept has its full history.
 con.execute("""
     CREATE OR REPLACE TABLE mart.model_features AS
     SELECT * FROM (
@@ -250,10 +244,8 @@ print(con.sql("""
     FROM mart.model_features
 """))
 
-# The backtest table for fix or wait, in pounds of interest on £10,000. Both
-# choices are scored over the same first 12 months. Fixing earns the bond rate
-# the whole way. Waiting k months earns the easy access rate for k months and
-# then the bond rate on offer at that point for the rest.
+# Fix-or-wait backtest: interest on £10,000 over the same first 12 months. Fixing earns the
+# bond rate throughout; waiting k months earns easy access, then the bond rate on offer then.
 con.execute("""
     CREATE OR REPLACE TABLE mart.fix_or_wait AS
     SELECT
@@ -298,11 +290,8 @@ print(con.sql("""
     FROM mart.fix_or_wait
 """))
 
-# The NMG survey with labels in place of codes, for the waves that asked the
-# savings question. Labels start with a digit so they sort in band order.
-# savings_midpoint is the middle of each band in pounds. The top band is
-# £150,000 or more and has no upper end, so it gets £150,000. That makes the
-# pound totals come out low.
+# Labelled NMG survey, for the waves that asked about savings. Labels start with a digit so
+# they sort by band. The top band, £150,000+, gets £150,000, so pound totals run low.
 con.execute("""
     CREATE OR REPLACE TABLE mart.households AS
     SELECT
